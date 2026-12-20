@@ -97,6 +97,25 @@ export function MediaGallery({ items, title }: { items: GalleryItem[]; title: st
 }
 
 /** A single film button that opens a YouTube player overlay. */
+/**
+ * A film's poster as a real image that fills a 16:9 frame edge to edge.
+ * Uses YouTube's HD frame when the video has one, otherwise the standard thumbnail
+ * (whose built-in black bars fall outside the 16:9 crop, so they never show).
+ */
+export function FilmPoster({ youtubeId, alt = "", className = "" }: { youtubeId: string; alt?: string; className?: string }) {
+  const hd = `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`;
+  const [src, setSrc] = useState(hd);
+  useEffect(() => setSrc(hd), [hd]);
+  const fallback = () => { if (src !== youtubeThumb(youtubeId)) setSrc(youtubeThumb(youtubeId)); };
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} loading="lazy" onError={fallback}
+      // YouTube serves a 120px grey placeholder (not an error) when there is no HD frame.
+      onLoad={(e) => { if (e.currentTarget.naturalWidth <= 120) fallback(); }}
+      className={`block aspect-video w-full object-cover ${className}`} />
+  );
+}
+
 export function FilmButton({ youtubeId, label, className, children }: { youtubeId: string; label: string; className?: string; children?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {

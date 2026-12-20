@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { LightHero } from "@/components/site/LightHero";
-import { FilmButton, PlayIcon } from "@/components/site/MediaGallery";
+import { FilmButton, FilmPoster, PlayIcon } from "@/components/site/MediaGallery";
 import { LeadForm } from "@/components/site/LeadForm";
+import { ProjectCarousel } from "@/components/site/ProjectCarousel";
 import { Photo, ProjectCard, SectionIntro } from "@/components/site/ui";
 import { getProjects, getResidences } from "@/lib/queries";
 import { getSettings } from "@/lib/db";
 import { aed } from "@/lib/format";
-import { youtubeThumb } from "@/lib/youtube";
 
 export default async function HomePage() {
   const [projects, residences, settings] = await Promise.all([getProjects(), getResidences(), getSettings()]);
@@ -31,15 +31,15 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <section className="py-28">
+      <section className="group/projects py-28">
         <div className="container-x flex flex-col gap-11">
           <SectionIntro eyebrow="01 — Projects" title={`${count} addresses.`} em="One standard.">
             <Link href="/projects" className="text-sm font-semibold text-gold hover:text-bone">All projects →</Link>
           </SectionIntro>
         </div>
-        <div className="container-x mt-11 flex snap-x snap-mandatory scroll-pl-5 gap-7 overflow-x-auto pb-3 md:scroll-pl-12 lg:scroll-pl-[72px]">
+        <ProjectCarousel>
           {projects.map((p, i) => <ProjectCard key={p.id} p={p} index={i} />)}
-        </div>
+        </ProjectCarousel>
       </section>
 
       <section className="bg-bone py-28 text-ink">
@@ -86,12 +86,14 @@ export default async function HomePage() {
           <div className="container-x flex flex-col items-center gap-8 text-center">
             <p className="eyebrow">03 — The film</p>
             <h2 className="display-serif max-w-4xl text-[clamp(44px,6vw,96px)]">Walk through it<br /><em>before the first stone.</em></h2>
-            <div className="relative w-full overflow-hidden rounded-[32px] bg-black py-[4%]">
-              <Photo src={youtubeThumb(filmId)} alt="" className="aspect-[21/9] opacity-80" />
-              <FilmButton youtubeId={filmId} label="Play the film" className="pulse-ring absolute left-1/2 top-1/2 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold text-ink">
+            <FilmButton youtubeId={filmId} label="Play the film"
+              className="group relative block w-full cursor-pointer overflow-hidden rounded-[32px] bg-panel-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
+              <FilmPoster youtubeId={filmId} className="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]" />
+              <span aria-hidden className="absolute inset-0 bg-ink/30 transition-colors duration-500 group-hover:bg-ink/15" />
+              <span aria-hidden className="heartbeat absolute left-1/2 top-1/2 -ml-12 -mt-12 flex h-24 w-24 items-center justify-center rounded-full bg-gold text-ink shadow-[0_0_60px_rgba(226,184,119,.55)] md:-ml-14 md:-mt-14 md:h-28 md:w-28">
                 <PlayIcon size={34} />
-              </FilmButton>
-            </div>
+              </span>
+            </FilmButton>
             <Link href="/films" className="text-sm text-muted hover:text-gold">See every film →</Link>
           </div>
         </section>
