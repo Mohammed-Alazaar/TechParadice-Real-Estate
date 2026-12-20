@@ -6,7 +6,12 @@ import { Photo } from "@/components/site/ui";
 import { getFilms } from "@/lib/queries";
 import { youtubeThumb } from "@/lib/youtube";
 
-export const metadata: Metadata = { title: "Films" };
+export const metadata: Metadata = {
+  title: "Films",
+  description: "Watch film tours of every Solenne Estates tower and residence in Dubai before you book a viewing.",
+  alternates: { canonical: "/films" },
+  openGraph: { title: "Films", description: "Watch film tours of every Solenne Estates tower and residence in Dubai before you book a viewing.", url: "/films" },
+};
 
 export default async function FilmsPage() {
   const films = (await getFilms()).filter((f) => f.youtubeId);

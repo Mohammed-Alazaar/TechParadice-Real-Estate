@@ -5,7 +5,12 @@ import { Photo } from "@/components/site/ui";
 import { getResidences } from "@/lib/queries";
 import { aed, statusLabel } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Residences" };
+export const metadata: Metadata = {
+  title: "Residences",
+  description: "Villas, penthouses and signature homes for sale in Dubai, each with a full photo and film tour and a mortgage calculator.",
+  alternates: { canonical: "/residences" },
+  openGraph: { title: "Residences", description: "Villas, penthouses and signature homes for sale in Dubai, each with a full photo and film tour and a mortgage calculator.", url: "/residences" },
+};
 
 export default async function ResidencesPage() {
   const list = await getResidences();

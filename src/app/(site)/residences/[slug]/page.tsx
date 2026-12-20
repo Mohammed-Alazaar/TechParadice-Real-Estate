@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { JsonLd, breadcrumbs } from "@/components/seo/JsonLd";
+import { SITE_URL, abs } from "@/lib/site";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { MediaGallery } from "@/components/site/MediaGallery";
 import { LeadForm } from "@/components/site/LeadForm";
@@ -13,15 +15,56 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getResidence((await params).slug);
-  return r ? { title: r.title, description: r.description } : {};
+  if (!r) return {};
+  const url = `/residences/${r.slug}`;
+  const cover = r.media.find((m) => m.kind === "IMAGE")?.url;
+  const title = `${r.title}, ${r.area}`;
+  const description = r.description.length > 160 ? `${r.description.slice(0, 157)}...` : r.description;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", title, description, url, images: cover ? [{ url: cover, alt: r.title }] : undefined },
+    twitter: { card: "summary_large_image", title, description, images: cover ? [cover] : undefined },
+  };
 }
 
 export default async function ResidencePage({ params }: Props) {
   const r = await getResidence((await params).slug);
   if (!r) notFound();
   const cover = r.media.find((m) => m.kind === "IMAGE")?.url ?? null;
+  const url = abs(`/residences/${r.slug}`);
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      name: r.title,
+      description: r.description,
+      url,
+      image: r.media.filter((m) => m.kind === "IMAGE").map((m) => m.url),
+      datePosted: new Date(r.createdAt).toISOString().slice(0, 10),
+      about: {
+        "@type": r.plot ? "SingleFamilyResidence" : "Accommodation",
+        name: r.title,
+        numberOfBedrooms: r.bedrooms,
+        numberOfBathroomsTotal: r.bathrooms,
+        floorSize: { "@type": "QuantitativeValue", value: r.size, unitCode: "MTK" },
+        address: { "@type": "PostalAddress", addressLocality: r.area, addressRegion: "Dubai", addressCountry: "AE" },
+        amenityFeature: r.features.map((f) => ({ "@type": "LocationFeatureSpecification", name: f, value: true })),
+      },
+      offers: {
+        "@type": "Offer",
+        price: r.price,
+        priceCurrency: "AED",
+        availability: r.status === "AVAILABLE" ? "https://schema.org/InStock" : r.status === "RESERVED" ? "https://schema.org/LimitedAvailability" : "https://schema.org/SoldOut",
+        seller: { "@id": `${SITE_URL}/#organization` },
+      },
+    },
+    breadcrumbs([{ name: "Home", url: `${SITE_URL}/` }, { name: "Residences", url: abs("/residences") }, { name: r.title, url }]),
+  ];
   return (
     <>
+      <JsonLd data={schema} />
       <SiteHeader />
       <section className="relative h-[680px] overflow-hidden">
         <Photo src={cover} alt={r.title} className="absolute inset-0" priority />

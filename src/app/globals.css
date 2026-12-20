@@ -11,8 +11,8 @@
   --color-faint: #6e685c;
   --color-gold: #e2b877;
   --color-gold-dim: #7a6a4a;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display), "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-sans: var(--font-body), "Jost", ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -23,8 +23,8 @@
 }
 
 @utility container-x { @apply mx-auto w-full max-w-[1440px] px-5 md:px-12 lg:px-[72px]; }
-@utility eyebrow { @apply text-xs uppercase tracking-[0.24em] text-gold; }
-@utility display-serif { @apply font-serif font-normal leading-[0.92] tracking-[-0.02em]; }
+@utility eyebrow { @apply text-xs font-medium uppercase tracking-[0.32em] text-gold; }
+@utility display-serif { @apply font-serif font-light leading-[0.92] tracking-[-0.01em]; }
 @utility btn { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-colors; }
 @utility btn-gold { @apply btn bg-gold text-ink hover:bg-bone; }
 @utility btn-dark { @apply btn bg-ink text-bone hover:bg-panel-2; }
