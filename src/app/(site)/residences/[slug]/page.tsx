@@ -1,0 +1,57 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { MediaGallery } from "@/components/site/MediaGallery";
+import { LeadForm } from "@/components/site/LeadForm";
+import { MortgageCalculator } from "@/components/site/MortgageCalculator";
+import { Photo } from "@/components/site/ui";
+import { getResidence } from "@/lib/queries";
+import { aed, statusLabel } from "@/lib/format";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const r = await getResidence((await params).slug);
+  return r ? { title: r.title, description: r.description } : {};
+}
+
+export default async function ResidencePage({ params }: Props) {
+  const r = await getResidence((await params).slug);
+  if (!r) notFound();
+  const cover = r.media.find((m) => m.kind === "IMAGE")?.url ?? null;
+  return (
+    <>
+      <SiteHeader />
+      <section className="relative h-[680px] overflow-hidden">
+        <Photo src={cover} alt={r.title} className="absolute inset-0" priority />
+        <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+        <div className="container-x absolute inset-x-0 bottom-11 flex flex-col gap-6">
+          <p className="text-[13px] text-bone-2"><Link href="/residences" className="hover:text-gold">Residences</Link>  /  {r.title}</p>
+          <h1 className="rise display-serif text-[clamp(56px,9vw,140px)] leading-[0.86]">{r.title}</h1>
+          <div className="flex flex-wrap gap-x-12 gap-y-3 border-t border-bone/20 pt-6 text-[15px]">
+            {[["Area", r.area], ["Bedrooms", r.bedrooms], ["Baths", r.bathrooms], ["Size", `${r.size} m²`], ...(r.plot ? [["Plot", `${r.plot} m²`]] : []), ["Status", statusLabel[r.status]]].map(([k, v]) => <span key={String(k)}><span className="text-muted">{k} </span>{v}</span>)}
+            <span className="text-gold">{r.status === "SOLD" ? "Sold" : aed(r.price)}</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-x grid gap-12 py-24 lg:grid-cols-2">
+        <p className="font-serif text-[clamp(32px,3.4vw,48px)] leading-tight">{r.description}</p>
+        <ul className="flex flex-wrap content-start gap-2">{r.features.map((f) => <li key={f} className="rounded-full border border-bone/15 px-4 py-2 text-sm">{f}</li>)}</ul>
+      </section>
+
+      <section className="container-x pb-24">
+        <MediaGallery title="Photos & films" items={r.media.map((m) => ({ id: m.id, kind: m.kind, url: m.url, youtubeId: m.youtubeId, caption: m.caption }))} />
+      </section>
+
+      <section className="container-x grid gap-8 pb-28 lg:grid-cols-2">
+        <MortgageCalculator price={r.price} />
+        <div className="flex flex-col gap-6 rounded-[28px] bg-panel p-8 md:p-10">
+          <h2 className="font-serif text-5xl leading-none">{r.status === "SOLD" ? "Hear about similar homes" : "Book a private viewing"}</h2>
+          <LeadForm residenceId={r.id} cta={r.status === "SOLD" ? "Keep me posted" : "Request a viewing"} />
+        </div>
+      </section>
+    </>
+  );
+}

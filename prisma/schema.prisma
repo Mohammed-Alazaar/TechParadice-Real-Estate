@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ProjectStatus {
+  UNDER_CONSTRUCTION
+  READY
+}
+
+enum UnitStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum MediaKind {
+  IMAGE
+  YOUTUBE
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  VIEWING_BOOKED
+  WON
+  LOST
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Project {
+  id           String        @id @default(cuid())
+  slug         String        @unique
+  name         String
+  area         String
+  tagline      String
+  description  String
+  status       ProjectStatus @default(UNDER_CONSTRUCTION)
+  progress     Int           @default(0)
+  handover     String
+  floors       Int           @default(10)
+  hasPenthouse Boolean       @default(true)
+  amenities    String[]
+  nearby       Json          @default("[]")
+  paymentPlan  Json          @default("[]")
+  featured     Boolean       @default(true)
+  sort         Int           @default(0)
+  published    Boolean       @default(true)
+  units        Unit[]
+  media        Media[]
+  leads        Lead[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
+
+model Unit {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  floor     Int
+  slot      String
+  code      String
+  bedrooms  Int
+  size      Int
+  view      String
+  price     Int
+  status    UnitStatus @default(AVAILABLE)
+
+  @@unique([projectId, code])
+  @@index([projectId, floor])
+}
+
+model Residence {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  area        String
+  description String
+  bedrooms    Int
+  bathrooms   Int
+  size        Int
+  plot        Int?
+  price       Int
+  status      UnitStatus @default(AVAILABLE)
+  features    String[]
+  featured    Boolean    @default(false)
+  sort        Int        @default(0)
+  published   Boolean    @default(true)
+  media       Media[]
+  leads       Lead[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Media {
+  id          String     @id @default(cuid())
+  kind        MediaKind
+  url         String
+  youtubeId   String?
+  caption     String?
+  sort        Int        @default(0)
+  projectId   String?
+  project     Project?   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  residenceId String?
+  residence   Residence? @relation(fields: [residenceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+
+  @@index([projectId, sort])
+  @@index([residenceId, sort])
+}
+
+model Lead {
+  id            String     @id @default(cuid())
+  name          String
+  phone         String
+  email         String?
+  message       String?
+  preferredDate String?
+  unitCode      String?
+  projectId     String?
+  project       Project?   @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  residenceId   String?
+  residence     Residence? @relation(fields: [residenceId], references: [id], onDelete: SetNull)
+  source        String     @default("website")
+  status        LeadStatus @default(NEW)
+  notes         String?
+  createdAt     DateTime   @default(now())
+}
+
+model Settings {
+  id          Int    @id @default(1)
+  companyName String @default("Solenne Estates")
+  phone       String @default("+971 4 000 0000")
+  email       String @default("hello@solenne.example")
+  address     String @default("Sheikh Zayed Road, Tower 2, Dubai")
+  instagram   String @default("")
+  youtube     String @default("")
+  linkedin    String @default("")
+  heroFilmId  String @default("")
+}
