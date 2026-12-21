@@ -40,51 +40,51 @@ export function LightHero({ projectName, projectHref }: { projectName: string; p
   });
 
   return (
-    <section className="relative h-[min(900px,100svh)] min-h-[720px] overflow-hidden" aria-label="Choose a time of day">
+    <section className="relative h-[100svh] max-h-[900px] min-h-[620px] overflow-hidden md:min-h-[720px]" aria-label="Choose a time of day">
       {SKIES.map((bg, i) => <div key={i} className="sky-fade absolute inset-0" style={{ background: bg, opacity: t === i ? 1 : 0 }} />)}
       <div className="sky-fade absolute inset-0" style={{ opacity: p.stars }} aria-hidden="true">
         {stars.map((s, i) => <span key={i} className="flicker absolute rounded-full bg-white" style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.z, height: s.z, animationDelay: `${s.d}s` }} />)}
       </div>
       <div className="sky-fade absolute -ml-[60px] -mt-[60px] h-[120px] w-[120px] rounded-full" aria-hidden="true" style={{ left: p.sun[0], top: p.sun[1], background: p.sunC, boxShadow: `0 0 120px 40px ${p.glow}` }} />
 
-      <svg aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[240px] h-[260px] w-full">
+      <svg aria-hidden="true" viewBox="0 0 1440 260" preserveAspectRatio="none" className="absolute inset-x-0 bottom-[146px] h-[150px] w-full md:bottom-[240px] md:h-[260px]">
         <path className="sky-fade" fill={p.hillFar} d="M0 160 C180 90 300 120 420 100 S700 40 860 90 S1160 60 1300 110 L1440 90 L1440 260 L0 260Z" />
         <path className="sky-fade" fill={p.hillNear} d="M0 210 C200 170 380 190 560 175 S900 150 1080 180 S1300 170 1440 160 L1440 260 L0 260Z" />
       </svg>
-      <svg aria-hidden="true" viewBox="0 0 700 140" className="absolute bottom-[236px] left-[14%] h-auto w-[52%]">
+      <svg aria-hidden="true" viewBox="0 0 700 140" className="absolute bottom-[142px] left-[6%] h-auto w-[88%] md:bottom-[236px] md:left-[14%] md:w-[52%]">
         <g className="sky-fade" stroke={p.bridge} fill="none" strokeWidth="2">
           <path d="M0 118 L700 118" strokeWidth="5" />
           <path d="M170 10 L170 130 M530 10 L530 130" strokeWidth="7" />
           <path d="M0 110 Q170 4 170 10 M170 10 Q350 120 530 10 M530 10 Q530 4 700 110" />
         </g>
       </svg>
-      <div className="sky-fade absolute inset-x-0 bottom-0 h-[244px]" style={{ backgroundColor: p.water }} aria-hidden="true">
+      <div className="sky-fade absolute inset-x-0 bottom-0 h-[150px] md:h-[244px]" style={{ backgroundColor: p.water }} aria-hidden="true">
         <span className="shimmer absolute left-[18%] top-10 h-0.5 w-44 bg-[rgba(255,236,200,.4)]" />
-        <span className="shimmer absolute left-[46%] top-[90px] h-0.5 w-64 bg-[rgba(255,236,200,.3)] [animation-delay:1.5s]" />
-        <span className="shimmer absolute left-[30%] top-[150px] h-0.5 w-36 bg-[rgba(255,236,200,.25)] [animation-delay:3s]" />
+        <span className="shimmer absolute left-[46%] top-[70px] h-0.5 w-40 md:top-[90px] md:w-64 bg-[rgba(255,236,200,.3)] [animation-delay:1.5s]" />
+        <span className="shimmer absolute left-[30%] top-[150px] hidden h-0.5 w-36 md:block bg-[rgba(255,236,200,.25)] [animation-delay:3s]" />
       </div>
 
-      <div aria-hidden="true" className="absolute bottom-[120px] right-[7%] hidden h-[620px] w-[240px] grid-cols-5 content-start gap-x-2.5 gap-y-3 border-t-[3px] border-gold bg-[#141317] px-5 py-7 opacity-30 lg:grid lg:opacity-100">
+      <div aria-hidden="true" className="absolute bottom-[120px] right-[7%] hidden h-[min(620px,calc(100%-260px))] w-[240px] overflow-hidden grid-cols-5 content-start gap-x-2.5 gap-y-3 border-t-[3px] border-gold bg-[#141317] px-5 py-7 opacity-30 lg:grid lg:opacity-100">
         {windows.map((w, i) => <span key={i} className="sky-fade h-[21px] bg-[#FFD08A]" style={{ opacity: w.o, transitionDelay: `${w.d}ms`, boxShadow: w.glow ? "0 0 14px rgba(255,200,120,.6)" : "none" }} />)}
       </div>
 
       <div className="container-x relative h-full">
-        <div className="absolute top-32 max-w-[760px] space-y-6 pr-5">
-          <p className="rise sky-fade text-[13px] uppercase tracking-[0.26em] opacity-80" style={{ color: p.ink }}>{p.clock} {p.label} · {projectName}, floor 9</p>
-          <h1 className="rise rise-2 sky-fade display-serif text-[clamp(56px,9vw,140px)] leading-[0.88]" style={{ color: p.ink }}>Live in the light<br /><em>you choose.</em></h1>
-          <p className="rise rise-3 sky-fade max-w-[420px] text-[17px] leading-relaxed opacity-85" style={{ color: p.ink }}>We film every home at dawn, noon, dusk and night. Pick an hour and watch the view change before you visit.</p>
+        <div className="absolute top-24 max-w-[960px] space-y-4 pr-5 md:top-32 md:space-y-6">
+          <p className="rise sky-fade text-[11px] uppercase tracking-[0.2em] opacity-80 md:text-[13px] md:tracking-[0.26em]" style={{ color: p.ink }}>{p.clock} {p.label} · {projectName}, floor 9</p>
+          <h1 className="rise rise-2 sky-fade display-serif text-[clamp(46px,8.4vw,128px)] leading-[0.9]" style={{ color: p.ink }}>Live in the light<br /><em>you choose.</em></h1>
+          <p className="rise rise-3 sky-fade max-w-[420px] text-[15px] leading-relaxed opacity-85 md:text-[17px]" style={{ color: p.ink }}>We film every home at dawn, noon, dusk and night. Pick an hour and watch the view change before you visit.</p>
           <Link href={projectHref} className="rise rise-3 btn-gold">Pick your home →</Link>
         </div>
-        <div className="absolute inset-x-5 bottom-9 flex flex-wrap items-center justify-between gap-4 md:inset-x-12 lg:inset-x-[72px]">
-          <div role="group" aria-label="Time of day" className="flex flex-wrap gap-1.5 rounded-full bg-ink/60 p-1.5 backdrop-blur-xl">
+        <div className="absolute inset-x-5 bottom-6 flex items-center justify-between gap-4 md:inset-x-12 md:bottom-9 lg:inset-x-[72px]">
+          <div role="group" aria-label="Time of day" className="grid w-full grid-cols-4 gap-1 rounded-full bg-ink/60 p-1 backdrop-blur-xl md:flex md:w-auto md:gap-1.5 md:p-1.5">
             {TIMES.map((x, i) => (
               <button key={x.label} aria-pressed={t === i} onClick={() => { setAuto(false); setT(i); }}
-                className={`min-h-11 rounded-full px-4 text-sm font-semibold transition-colors ${t === i ? "bg-gold text-ink" : "text-bone hover:text-gold"}`}>
-                <span className="text-[11px] opacity-70">{x.clock}</span> {x.label}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-full px-1 text-[13px] font-semibold leading-tight transition-colors md:flex-row md:gap-1 md:px-4 md:text-sm ${t === i ? "bg-gold text-ink" : "text-bone hover:text-gold"}`}>
+                <span className="text-[10px] opacity-70 md:text-[11px]">{x.clock}</span><span>{x.label}</span>
               </button>
             ))}
           </div>
-          <span className="rounded-full bg-ink/60 px-4 py-2.5 text-[13px] text-bone" aria-live="polite">{auto ? "Cycling through the day…" : `Viewing at ${p.clock}`}</span>
+          <span className="hidden rounded-full bg-ink/60 px-4 py-2.5 text-[13px] text-bone md:inline" aria-live="polite">{auto ? "Cycling through the day…" : `Viewing at ${p.clock}`}</span>
         </div>
       </div>
     </section>
