@@ -5,7 +5,12 @@ import { Photo, Progress } from "@/components/site/ui";
 import { getProjects } from "@/lib/queries";
 import { aed, statusLabel } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = {
+  title: "Projects",
+  description: "Off-plan and ready luxury towers in Dubai Creek Harbour, Palm Jumeirah and beyond. See live availability, floor plans and payment plans.",
+  alternates: { canonical: "/projects" },
+  openGraph: { title: "Projects", description: "Off-plan and ready luxury towers in Dubai Creek Harbour, Palm Jumeirah and beyond. See live availability, floor plans and payment plans.", url: "/projects" },
+};
 
 const TABS = [
   { key: "", label: "All projects" },

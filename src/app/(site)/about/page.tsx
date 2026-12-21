@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site/SiteHeader";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = {
+  title: "About",
+  description: "Solenne Estates designs, builds and hands over its own luxury residences in Dubai. Meet the developer behind the homes.",
+  alternates: { canonical: "/about" },
+  openGraph: { title: "About", description: "Solenne Estates designs, builds and hands over its own luxury residences in Dubai. Meet the developer behind the homes.", url: "/about" },
+};
 
 const steps = [
   ["Land", "We only buy plots we would live on: water, light, and a short walk to something good."],

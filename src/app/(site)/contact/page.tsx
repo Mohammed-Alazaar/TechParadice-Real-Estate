@@ -4,7 +4,12 @@ import { LeadForm } from "@/components/site/LeadForm";
 import { getSettings } from "@/lib/db";
 import { getProjects } from "@/lib/queries";
 
-export const metadata: Metadata = { title: "Contact & viewings" };
+export const metadata: Metadata = {
+  title: "Contact & viewings",
+  description: "Book a private viewing or speak with the Solenne Estates sales team on Sheikh Zayed Road, Dubai.",
+  alternates: { canonical: "/contact" },
+  openGraph: { title: "Contact & viewings", description: "Book a private viewing or speak with the Solenne Estates sales team on Sheikh Zayed Road, Dubai.", url: "/contact" },
+};
 
 export default async function ContactPage() {
   const [s, projects] = await Promise.all([getSettings(), getProjects()]);

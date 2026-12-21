@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { JsonLd, breadcrumbs } from "@/components/seo/JsonLd";
+import { SITE_URL, abs } from "@/lib/site";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { MediaGallery } from "@/components/site/MediaGallery";
 import { PickYourHome } from "@/components/site/PickYourHome";
@@ -13,7 +15,17 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProject((await params).slug);
-  return p ? { title: p.name, description: p.tagline } : {};
+  if (!p) return {};
+  const url = `/projects/${p.slug}`;
+  const title = `${p.name}, ${p.area}`;
+  const images = p.cover ? [{ url: p.cover, alt: p.name }] : undefined;
+  return {
+    title,
+    description: p.tagline,
+    alternates: { canonical: url },
+    openGraph: { type: "website", title, description: p.tagline, url, images },
+    twitter: { card: "summary_large_image", title, description: p.tagline, images: p.cover ? [p.cover] : undefined },
+  };
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -22,9 +34,47 @@ export default async function ProjectPage({ params }: Props) {
   const nearby = (p.nearby as { place: string; time: string }[]) ?? [];
   const plan = (p.paymentPlan as { pct: number; label: string }[]) ?? [];
   const tones = ["#E2B877", "#A88A55", "#6E5D3D", "#ECE6DA"];
+  const url = abs(`/projects/${p.slug}`);
+  const prices = p.units.map((u) => u.price).filter((n) => n > 0);
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "ApartmentComplex",
+      "@id": `${url}#complex`,
+      name: p.name,
+      description: p.description,
+      url,
+      image: p.media.filter((m) => m.kind === "IMAGE").map((m) => m.url),
+      address: { "@type": "PostalAddress", addressLocality: p.area, addressRegion: "Dubai", addressCountry: "AE" },
+      numberOfAccommodationUnits: p.totalUnits,
+      numberOfAvailableAccommodationUnits: p.availableCount,
+      amenityFeature: p.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: a, value: true })),
+      containedInPlace: { "@type": "Place", name: p.area },
+    },
+    ...(prices.length ? [{
+      "@context": "https://schema.org",
+      "@type": "RealEstateListing",
+      name: `${p.name}: homes for sale`,
+      url,
+      description: p.tagline,
+      datePosted: new Date(p.createdAt).toISOString().slice(0, 10),
+      about: { "@id": `${url}#complex` },
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "AED",
+        lowPrice: Math.min(...prices),
+        highPrice: Math.max(...prices),
+        offerCount: p.availableCount,
+        availability: p.availableCount ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+        seller: { "@id": `${SITE_URL}/#organization` },
+      },
+    }] : []),
+    breadcrumbs([{ name: "Home", url: `${SITE_URL}/` }, { name: "Projects", url: abs("/projects") }, { name: p.name, url }]),
+  ];
 
   return (
     <>
+      <JsonLd data={schema} />
       <SiteHeader />
       <section className="relative h-[720px] overflow-hidden">
         <Photo src={p.cover} alt={p.name} className="absolute inset-0" priority />
